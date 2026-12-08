@@ -14,7 +14,7 @@ import { Page, PRESSES_TO_CRACK } from "./page.js";
 // ---------- Tunables ----------
 
 const PANORAMA = "content/panoramas/living_room.jpg";
-const PANORAMA_WRECKED = "content/panoramas/living_room_wrecked.jpg";
+const PANORAMA_PORTAL = "content/panoramas/portal.jpg";  // the room tears open at the crack
 const GLOBE_R = 1;            // glass radius
 const FLOOR_Y = -0.38;        // top of the snowy ground inside the globe
 const GLITTER_COUNT = 2600;
@@ -159,7 +159,7 @@ function setRoom(tex) {
 }
 
 const roomReady = loadPanorama(PANORAMA, "Grandma's living room").then(setRoom);
-const wreckedReady = loadPanorama(PANORAMA_WRECKED, "Grandma's living room (glittered)");
+const portalReady = loadPanorama(PANORAMA_PORTAL, "The portal");
 
 // ---------- Lights ----------
 
@@ -518,7 +518,7 @@ function shake() {
     shatter();
     const sp = globe.position.clone().project(camera);
     flood.burst((sp.x * 0.5 + 0.5) * window.innerWidth, (-sp.y * 0.5 + 0.5) * window.innerHeight);
-    wreckedReady.then(setRoom);
+    portalReady.then(setRoom);
   } else if (cracked) {
     flood.intensify();
   }

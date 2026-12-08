@@ -2,7 +2,7 @@
 
 A tacky website contest entry. Grandma's treasured snow globe sits on her coffee table with a tiny town inside. There is one button. It says Shake.
 
-Every press stirs up the glitter, sends the townsfolk running in circles, speeds up the music, and makes the website a little worse. Grandma's verdict goes from "Lovely, dear." to "Out of the will." At 30 presses the glass shatters, glitter pours out over the whole page, and the button changes to SHAKE IT ANYWAY. There is no reset.
+Every press stirs up the glitter, sends the townsfolk running in circles, speeds up the music, and makes the website a little worse. Grandma's verdict goes from "Lovely, dear." to "Out of the will." At 30 presses the glass shatters, the living room tears open into a cosmic portal with an eye staring back, glitter and glowing red runes pour out over the whole page, and the button changes to SHAKE IT ANYWAY. There is no reset.
 
 **Play:** https://nergalactic.github.io/snowglobe/
 
@@ -16,9 +16,9 @@ Every press stirs up the glitter, sends the townsfolk running in circles, speeds
 | 15–19 | Put it DOWN. | Popups from Grandma, a carpet-striped page border |
 | 20–24 | I'm calling your mother. | The page wobbles, the verdict blinks, buzzsaw music with a sour harmony |
 | 25–29 | Out of the will. | The glass cracks a little more with every press |
-| 30+ | Out of the will. | The globe shatters, the room is buried in glitter, and every press pours more onto the page |
+| 30+ | Out of the will. | The globe shatters, the room becomes a portal, and every press pours more glitter and red runes onto the page |
 
-All flashing stays at or under 3 flashes per second.
+The runes appear only after the crack. All flashing stays at or under 3 flashes per second.
 
 ## Running locally
 
@@ -40,8 +40,10 @@ In the browser console, `__globe.shake()` presses the button for you.
 | `src/main.js` | The Three.js room, globe, town, townsfolk, glitter, cracking, and shattering |
 | `src/page.js` | Grandma's verdicts, popups, and the cursor trail |
 | `src/audio.js` | Jingle Bells synthesized live with the Web Audio API (no sound files) |
-| `src/flood.js` | The glitter that escapes and buries the page |
-| `content/panoramas/` | The two 360° panoramas of Grandma's living room |
+| `src/flood.js` | The glitter and runes that escape and bury the page |
+| `src/runes.js` | Eight invented glowing rune glyphs |
+| `content/panoramas/` | The 360° panoramas: Grandma's living room, and the portal it becomes |
+| `art-masters/` | Unused alternate art |
 | `art-prompts.md` | The Panopulse prompts for those panoramas |
 | `fonts/` | Comic Neue, so Comic Sans-style text looks right on phones too |
 

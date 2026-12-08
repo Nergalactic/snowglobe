@@ -5,6 +5,11 @@
 // "pile" canvas and that column's height goes up. Drawing the pile is then a
 // single drawImage per frame, no matter how much glitter has landed.
 
+import { makeRuneSprites } from "./runes.js";
+
+const RUNE_SHARE = 0.03;  // fraction of flood grains that are red runes
+const RUNE_PX = 48;  // sprite size, including the glow around the glyph
+
 const COLORS = ["#6e4a2a", "#8b5a2b", "#d9c21b", "#c9b037", "#a6d10f", "#b5e61d", "#f2eee0"];
 const COL_W = 3;          // pixel width of a pile column
 const MAX_GRAINS = 6000;  // cap on grains in the air at once
@@ -17,6 +22,7 @@ export class Flood {
     this.rate = 0;        // grains per second
     this.grains = [];
     this.spawnDebt = 0;
+    this.runes = makeRuneSprites(RUNE_PX);
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
@@ -61,7 +67,15 @@ export class Flood {
 
   spawn(x, y, vx, vy) {
     if (this.grains.length >= MAX_GRAINS) return;
-    this.grains.push({ x, y, vx, vy, c: COLORS[(Math.random() * COLORS.length) | 0], s: 1.5 + Math.random() * 2.5 });
+    const g = { x, y, vx, vy, c: COLORS[(Math.random() * COLORS.length) | 0], s: 1.5 + Math.random() * 2.5 };
+    if (Math.random() < RUNE_SHARE) {
+      // A rune: bigger, tumbling, and it drifts down a little slower.
+      g.rune = this.runes[(Math.random() * this.runes.length) | 0];
+      g.scale = 0.7 + Math.random() * 0.6;
+      g.rot = Math.random() * Math.PI * 2;
+      g.spin = (Math.random() - 0.5) * 8;
+    }
+    this.grains.push(g);
   }
 
   update(dt) {
@@ -78,7 +92,8 @@ export class Flood {
     const maxPile = h * 0.92;
     const alive = [];
     for (const p of this.grains) {
-      p.vy += g * dt;
+      p.vy += (p.rune ? g * 0.55 : g) * dt;
+      if (p.rune) p.rot += p.spin * dt;
       p.vx *= 0.995;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -97,8 +112,12 @@ export class Flood {
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(this.pile, 0, 0);
     for (const p of this.grains) {
-      ctx.fillStyle = p.c;
-      ctx.fillRect(p.x, p.y, p.s, p.s);
+      if (p.rune) {
+        drawRune(ctx, p);
+      } else {
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.s, p.s);
+      }
     }
 
     // Twinkle a few random specks on the pile so it reads as glitter.
@@ -121,6 +140,16 @@ export class Flood {
       if (hts[col] - Math.min(l, r) > 3) col = l < r ? col - 1 : col + 1;
       else break;
     }
+    if (p.rune) {
+      // Half-buried where it lands, and it raises the pile under its width.
+      const y = this.h - hts[col];
+      drawRune(this.pctx, { ...p, x: col * COL_W, y });
+      const half = Math.ceil((RUNE_PX * p.scale * 0.35) / COL_W);
+      for (let i = Math.max(0, col - half); i <= Math.min(hts.length - 1, col + half); i++) {
+        if (hts[i] < this.h * 0.92) hts[i] += 2.5;
+      }
+      return;
+    }
     if (hts[col] < this.h * 0.92) hts[col] += p.s * 1.4;
     const y = this.h - hts[col];
     this.pctx.fillStyle = p.c;
@@ -134,4 +163,13 @@ export class Flood {
     for (const v of this.heights) sum += v;
     return sum / this.heights.length / this.h;
   }
+}
+
+function drawRune(ctx, p) {
+  const size = RUNE_PX * p.scale;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.drawImage(p.rune, -size / 2, -size / 2, size, size);
+  ctx.restore();
 }

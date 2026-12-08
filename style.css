@@ -294,8 +294,6 @@ body:is(.stage-4, .stage-5, .cracked) #subtitle { font-family: Impact, "Arial Bl
 
 /* ---------- Stage 5: Out of the will ---------- */
 
-body:is(.stage-5, .cracked) #viewer { animation: queasy 6s linear infinite; }
-@keyframes queasy { 50% { filter: hue-rotate(40deg) saturate(1.6); } }
 body:is(.stage-5, .cracked) #shake { animation: throb 0.6s ease-in-out infinite; }
 @keyframes throb { 50% { transform: translateX(-50%) scale(1.06); } }
 

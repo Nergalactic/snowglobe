@@ -1,6 +1,6 @@
 # Panorama art prompts
 
-Prompts for Snow Globe of Chaos's two 360° panoramas, made with Panopulse (panopulse.com/panorama), the same tool as Cold Case and Skua Island. Each block is complete and under Panopulse's 1,000-character limit: paste it as-is. Save the result as a `.jpg` at the path in its heading and the game picks it up automatically. Until then, the game shows a gray grid placeholder.
+Prompts for Snow Globe of Chaos's 360° panoramas, made with Panopulse (panopulse.com/panorama), the same tool as Cold Case and Skua Island. Each block is complete and under Panopulse's 1,000-character limit: paste it as-is. Save the result as a `.jpg` at the path in its heading and the game picks it up automatically. Until then, the game shows a gray grid placeholder.
 
 **Format:** 360°×180° equirectangular, 2:1 (for example 4096×2048).
 
@@ -18,10 +18,10 @@ Shown from the first load until the globe cracks.
 360 equirectangular panorama. Warm, slightly hazy photographic realism, cozy 1970s grandmother's living room on Christmas Eve at night. Camera about 75 cm high, as if sitting on a coffee table. Center: a red brick fireplace with a low crackling fire, hand-knit stockings, a mantel crowded with porcelain figurines, angels, and candles. Floral wallpaper in faded gold and rose, lace doilies on every surface, a plastic-covered floral sofa, a tufted armchair with a crocheted afghan, a small real Christmas tree with tinsel and old glass ornaments, a console television with rabbit ears, framed family photos, a ticking cuckoo clock, a bowl of ribbon candy, brown shag carpet. Soft amber lamplight from fringed lamps, snow falling past a frosted window. Tidy, loved, a little cluttered. No people. No text or signage.
 ```
 
-## 2. Grandma's living room, glittered: `content/panoramas/living_room_wrecked.jpg` (825 characters)
+## 2. The portal: `content/panoramas/portal.jpg`
 
-Swapped in the moment the globe shatters.
+Swapped in the moment the globe shatters: the room tears open into space, with a purple rift and an eye in the center, recalling the sky portal from The Mystery of Skua Island. Made by Robert in Panopulse; the edges were blended afterward so the 360° seam doesn't show.
 
-```
-360 equirectangular panorama. Warm, slightly hazy photographic realism, cozy 1970s grandmother's living room on Christmas Eve at night, moments after a disaster. Camera about 75 cm high, as if sitting on a coffee table. Center: a red brick fireplace with a low fire, hand-knit stockings, a mantel of porcelain figurines. Everything is buried in glitter: drifts of brown, mustard yellow, and chartreuse glitter heaped on the floral sofa, the tufted armchair, the lace doilies, and the brown shag carpet, glitter clinging to the floral wallpaper and floating in the lamplight like dust. The small Christmas tree is tipped over, a fringed lamp knocked sideways, ribbon candy scattered, the cuckoo clock hanging crooked, a console television glittering. Shards of glass sparkle on the coffee table. No people. No text or signage.
-```
+## Retired: Grandma's living room, glittered
+
+An edit of the living room buried in gold glitter, kept in `art-masters/living_room_glittered_unused.jpg`. It was replaced by the portal.
