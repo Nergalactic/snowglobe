@@ -41,6 +41,10 @@ for (const [note, beats] of MELODY) {
   songTicks += beats * TICKS_PER_BEAT;
 }
 
+// Partials of a small jingle bell: [frequency ratio, loudness]. The ratios
+// are inharmonic on purpose.
+const BELL_PARTIALS = [[1, 1], [2.32, 0.6], [4.25, 0.35], [6.63, 0.2]];
+
 const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 export class Carol {
@@ -74,6 +78,11 @@ export class Carol {
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+    // Bells get their own channel, louder than the synth so they cut through.
+    this.bellBus = this.ctx.createGain();
+    this.bellBus.gain.value = 4;
+    this.bellBus.connect(this.master);
 
     this.buildWeirdBus();
 
@@ -239,7 +248,7 @@ export class Carol {
     if (t % every === 0) this.bell(when, 0.12 + rank * 0.03);
     if (rank >= 3 && Math.random() < 0.25 + rank * 0.05) this.bell(when + tickLen * 0.5, 0.1);
     if (this.cracked) {
-      const extra = Math.min(6, 1 + Math.floor(this.overflow / 4));
+      const extra = Math.min(3, 1 + Math.floor(this.overflow / 4));
       for (let i = 0; i < extra; i++) if (Math.random() < 0.5) this.bell(when + Math.random() * tickLen, 0.08);
     }
   }
@@ -303,18 +312,41 @@ export class Carol {
     osc.stop(when + dur + 0.05);
   }
 
+  // One shake of sleigh bells: a handful of tiny bells struck a few
+  // milliseconds apart. Each bell is a cluster of bright, slightly
+  // out-of-tune partials (that's what makes metal ring instead of beep) with
+  // a short ring-out, plus a tick of noise for the rattle of the clapper.
   bell(when, gain) {
     const ctx = this.ctx;
+    // Fewer bells per shake when they're coming thick and fast, to spare the CPU.
+    const bells = this.rank >= 4 ? 2 : 3 + ((Math.random() * 2) | 0);
+    for (let b = 0; b < bells; b++) {
+      const t = when + Math.random() * 0.03;
+      const base = 2200 + Math.random() * 1800;
+      const ring = 0.12 + Math.random() * 0.12;
+      for (const [ratio, amp] of BELL_PARTIALS) {
+        if (base * ratio > 15000) continue;   // above hearing range on most speakers, and it would alias
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = base * ratio * (1 + (Math.random() - 0.5) * 0.01);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(gain * amp, t + 0.002);
+        env.gain.exponentialRampToValueAtTime(0.0005, t + ring / ratio ** 0.3);
+        osc.connect(env).connect(this.bellBus);
+        osc.start(t);
+        osc.stop(t + ring + 0.05);
+      }
+    }
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
     const band = ctx.createBiquadFilter();
-    band.type = "bandpass";
-    band.frequency.value = 7000 + Math.random() * 3000;
-    band.Q.value = 2;
+    band.type = "highpass";
+    band.frequency.value = 5000;
     const env = ctx.createGain();
-    env.gain.setValueAtTime(gain, when);
-    env.gain.exponentialRampToValueAtTime(0.001, when + 0.09);
-    src.connect(band).connect(env).connect(this.master);
-    src.start(when, Math.random() * 0.8, 0.1);
+    env.gain.setValueAtTime(gain * 0.6, when);
+    env.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+    src.connect(band).connect(env).connect(this.bellBus);
+    src.start(when, Math.random() * 0.8, 0.06);
   }
 }
