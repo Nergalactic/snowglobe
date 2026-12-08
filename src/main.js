@@ -45,15 +45,15 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 1000);
-camera.position.set(0, 0.55, 4.9);
+const camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.05, 1000);
+camera.position.set(0, 0.3, 2.75);
 
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, -0.32, 0);
 controls.enablePan = false;
 controls.enableDamping = true;
-controls.minDistance = 3.2;
-controls.maxDistance = 6.5;
+controls.minDistance = 2.1;
+controls.maxDistance = 3.8;
 controls.minPolarAngle = Math.PI * 0.18;
 controls.maxPolarAngle = Math.PI * 0.62;
 controls.autoRotate = false;
@@ -65,6 +65,8 @@ controls.addEventListener("start", () => document.getElementById("hint").classLi
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  roomCamera.aspect = camera.aspect;
+  roomCamera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
@@ -97,12 +99,35 @@ function makePlaceholder(label, sub) {
   return t;
 }
 
+// Depth of field, The Room style: the globe stays sharp and the room behind
+// it is pushed just out of focus. The image is drawn three times side by side
+// before blurring so the left/right seam blurs into itself instead of into
+// black, then the middle copy is kept.
+const ROOM_BLUR_PX = 1.2;        // blur radius at the panorama's own resolution
+const ROOM_BRIGHTNESS = 0.85;  // slightly dimmer so the lit globe pops
+function softFocus(image) {
+  const w = image.width, h = image.height;
+  const wide = document.createElement("canvas");
+  wide.width = w * 3;
+  wide.height = h;
+  const wg = wide.getContext("2d");
+  wg.filter = `blur(${ROOM_BLUR_PX}px) brightness(${ROOM_BRIGHTNESS})`;
+  for (let i = 0; i < 3; i++) wg.drawImage(image, i * w, 0);
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  out.getContext("2d").drawImage(wide, w, 0, w, h, 0, 0, w, h);
+  const t = new THREE.CanvasTexture(out);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 const loader = new THREE.TextureLoader();
 function loadPanorama(path, label) {
   return new Promise((resolve) => {
     loader.load(
       path,
-      (t) => { t.colorSpace = THREE.SRGBColorSpace; resolve(t); },
+      (t) => resolve(softFocus(t.image)),
       undefined,
       () => resolve(makePlaceholder(label, "panorama placeholder, awaiting art"))
     );
@@ -114,7 +139,14 @@ const roomGeo = new THREE.SphereGeometry(200, 64, 40);
 roomGeo.scale(-1, 1, 1);              // view the inside of the sphere
 const room = new THREE.Mesh(roomGeo, roomMat);
 room.rotation.y = -Math.PI / 2;       // image center sits behind the globe at the start
-scene.add(room);
+
+// The room is drawn first in its own pass, through a wider lens than the
+// globe's camera, so it reads as farther back. It turns with the main camera.
+const ROOM_FOV = 100;
+const roomScene = new THREE.Scene();
+roomScene.add(room);
+const roomCamera = new THREE.PerspectiveCamera(ROOM_FOV, window.innerWidth / window.innerHeight, 1, 1000);
+renderer.autoClear = false;
 
 function setRoom(tex) {
   roomMat.map = tex;
@@ -631,6 +663,10 @@ function animate() {
   const ky = (Math.random() - 0.5) * camKick * 0.06;
   camera.position.x += kx;
   camera.position.y += ky;
+  roomCamera.quaternion.copy(camera.quaternion);
+  renderer.clear();
+  renderer.render(roomScene, roomCamera);
+  renderer.clearDepth();
   renderer.render(scene, camera);
   camera.position.x -= kx;
   camera.position.y -= ky;
