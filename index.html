@@ -38,17 +38,19 @@
   </section>
 
   <button id="mute" aria-pressed="false">Sound: on</button>
-  <p id="hint">
-    <svg class="hint-icon" viewBox="0 0 48 24" aria-hidden="true">
-      <path d="M4 12h40M4 12l6-6M4 12l6 6M44 12l-6-6M44 12l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span>Drag to look around</span>
-  </p>
   <div id="popups"></div>
 </div>
 
 <!-- Layer 3: glitter that escapes the globe and buries the page -->
 <canvas id="flood"></canvas>
+
+<!-- The drag hint sits above the glitter so it can never be buried -->
+<p id="hint">
+  <svg class="hint-icon" viewBox="0 0 48 24" aria-hidden="true">
+    <path d="M4 12h40M4 12l6-6M4 12l6 6M44 12l-6-6M44 12l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span>Drag to look around</span>
+</p>
 
 <!-- Layer 4: the button always stays on top so the chaos can continue -->
 <button id="shake">Shake</button>
