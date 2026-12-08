@@ -53,7 +53,9 @@ export class Crystal {
     this.boost = 0;
     this.t = 0;
     this.last = performance.now();
+    this.running = true;
     const loop = (now) => {
+      if (!this.running) return;
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
       this.frame(dt);
@@ -165,6 +167,11 @@ export class Crystal {
       this.group.add(s);
       this.runes.push(s);
     }
+  }
+
+  stop() {
+    this.running = false;
+    this.renderer.dispose();
   }
 
   kick() {

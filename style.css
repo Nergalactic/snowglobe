@@ -345,6 +345,21 @@ body #shake.crystal:active { transform: translateX(-50%) scale(0.95); }
   50% { transform: translateX(-50%) scale(1.03); }
 }
 
+/* ---------- Finale: only the panorama is left ---------- */
+
+body.finale :is(#ui, #bubbles, #shake, .trail) { display: none; }
+body.finale #viewer { animation: none; }
+
+#flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 85%, #fff, #c9a0ff 30%, rgba(90, 30, 160, 0) 75%);
+  animation: flash-out 1.4s ease-out forwards;
+}
+@keyframes flash-out { from { opacity: 1; } to { opacity: 0; } }
+
 /* ---------- Cursor glitter trail ---------- */
 
 .trail {

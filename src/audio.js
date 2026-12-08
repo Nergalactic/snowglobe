@@ -72,6 +72,23 @@ export class Carol {
     this.timer = setInterval(() => this.schedule(), 25);
   }
 
+  // The finale: the music stops dead under one low boom, then silence.
+  end() {
+    if (!this.ctx) return;
+    clearInterval(this.timer);
+    const ctx = this.ctx, now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(90, now);
+    osc.frequency.exponentialRampToValueAtTime(28, now + 2.5);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.9, now);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 3);
+    osc.connect(env).connect(this.master);
+    osc.start(now);
+    osc.stop(now + 3.1);
+  }
+
   setMuted(muted) {
     this.muted = muted;
     if (this.master) this.master.gain.setTargetAtTime(muted ? 0 : 0.22, this.ctx.currentTime, 0.05);

@@ -22,6 +22,10 @@ Shown from the first load until the globe cracks.
 
 Swapped in the moment the globe shatters: the room tears open into space, with a purple rift and an eye in the center, recalling the sky portal from The Mystery of Skua Island. Made by Robert in Panopulse; the edges were blended afterward so the 360° seam doesn't show.
 
+## 3. The finale: `content/panoramas/final.jpg`
+
+Shown after the crystal shatters: the portal torn wide open, with a clawed limb and tentacles reaching through. Made by Robert in Panopulse; edges blended afterward like the portal.
+
 ## Retired: Grandma's living room, glittered
 
 An edit of the living room buried in gold glitter, kept in `art-masters/living_room_glittered_unused.jpg`. It was replaced by the portal.

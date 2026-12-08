@@ -15,6 +15,8 @@ import { Page, PRESSES_TO_CRACK } from "./page.js";
 
 const PANORAMA = "content/panoramas/living_room.jpg";
 const PANORAMA_PORTAL = "content/panoramas/portal.jpg";  // the room tears open at the crack
+const PANORAMA_FINAL = "content/panoramas/final.jpg";    // what comes through when the crystal breaks
+const FINALE_PRESSES = 10;    // presses on the crystal before the last one shatters it
 const GLOBE_R = 1;            // glass radius
 const FLOOR_Y = -0.38;        // top of the snowy ground inside the globe
 const GLITTER_COUNT = 2600;
@@ -160,6 +162,7 @@ function setRoom(tex) {
 
 const roomReady = loadPanorama(PANORAMA, "Grandma's living room").then(setRoom);
 const portalReady = loadPanorama(PANORAMA_PORTAL, "The portal");
+const finalReady = loadPanorama(PANORAMA_FINAL, "The end");
 
 // ---------- Lights ----------
 
@@ -478,7 +481,10 @@ function sayLine(folk) {
   folk.userData.bubbleUntil = performance.now() + 1700;
 }
 
+let finished = false;
+
 function shake() {
+  if (finished) return;
   carol.start();
   if (!cracked) presses++;
   else overflow++;
@@ -519,11 +525,36 @@ function shake() {
     const sp = globe.position.clone().project(camera);
     flood.burst((sp.x * 0.5 + 0.5) * window.innerWidth, (-sp.y * 0.5 + 0.5) * window.innerHeight);
     portalReady.then(setRoom);
+  } else if (cracked && overflow >= FINALE_PRESSES) {
+    finale();
+    return;
   } else if (cracked) {
     flood.intensify();
   }
 
   page.update(presses, cracked, overflow);
+}
+
+// The last press on the crystal: it shatters, the runes inside drift up into
+// whatever is coming through the portal, and everything else is wiped away.
+// Only the final panorama is left.
+function finale() {
+  finished = true;
+  const rect = document.getElementById("shake").getBoundingClientRect();
+
+  // Where the runes go: the center of the panorama (the maw), projected onto
+  // the screen. If the player has turned away from it, they rise to the top.
+  const maw = new THREE.Vector3(0, 0, -200).project(camera);
+  const target = maw.z < 1 && Math.abs(maw.x) < 1.2 && Math.abs(maw.y) < 1.2
+    ? { x: (maw.x * 0.5 + 0.5) * window.innerWidth, y: (-maw.y * 0.5 + 0.5) * window.innerHeight }
+    : { x: window.innerWidth / 2, y: -60 };
+
+  globe.visible = false;
+  for (const f of folks) if (f.userData.bubble) { f.userData.bubble.remove(); f.userData.bubble = null; }
+  carol.end();
+  page.finale();
+  flood.finale(rect, target);
+  finalReady.then(setRoom);
 }
 
 document.getElementById("shake").addEventListener("click", shake);

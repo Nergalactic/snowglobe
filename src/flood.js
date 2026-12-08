@@ -156,6 +156,86 @@ export class Flood {
     this.pctx.fillRect(col * COL_W, y, COL_W, p.s);
   }
 
+  // The finale: wipe every grain and rune off the page, then play the
+  // crystal breaking. Shards fly out from the button; its runes rise and
+  // shrink into `target` (the maw of the final panorama).
+  finale(rect, target) {
+    this.active = false;
+    this.grains = [];
+    this.pctx.clearRect(0, 0, this.w, this.h);
+    this.heights.fill(0);
+
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const shards = Array.from({ length: 28 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 150 + Math.random() * 450;
+      return {
+        x: cx + (Math.random() - 0.5) * rect.width * 0.8,
+        y: cy + (Math.random() - 0.5) * rect.height * 0.5,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 200,
+        rot: Math.random() * 6, spin: (Math.random() - 0.5) * 10,
+        size: 8 + Math.random() * 22,
+        pts: [[0, -1], [0.6 + Math.random() * 0.5, 0.4], [-0.5 - Math.random() * 0.4, 0.7]],
+      };
+    });
+    const runes = Array.from({ length: 16 }, (_, i) => ({
+      x0: cx + (Math.random() - 0.5) * rect.width * 0.8,
+      y0: cy + (Math.random() - 0.5) * rect.height * 0.5,
+      delay: Math.random() * 0.6,
+      dur: 2.6 + Math.random() * 1.4,
+      sway: (Math.random() - 0.5) * 160,
+      rot: Math.random() * 6,
+      spin: (Math.random() - 0.5) * 3,
+      sprite: this.runes[i % this.runes.length],
+    }));
+
+    const ctx = this.ctx;
+    const start = performance.now();
+    const step = (now) => {
+      const t = (now - start) / 1000;
+      ctx.clearRect(0, 0, this.w, this.h);
+      let alive = false;
+
+      for (const s of shards) {
+        const life = 1 - t / 1.6;
+        if (life <= 0) continue;
+        alive = true;
+        s.vy += 900 * (1 / 60);
+        s.x += s.vx / 60; s.y += s.vy / 60; s.rot += s.spin / 60;
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.globalAlpha = life;
+        ctx.beginPath();
+        s.pts.forEach(([px, py], i) => (i ? ctx.lineTo(px * s.size, py * s.size) : ctx.moveTo(px * s.size, py * s.size)));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(60, 20, 100, 0.75)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(214, 170, 255, 0.9)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const r of runes) {
+        const k = (t - r.delay) / r.dur;
+        if (k >= 1) continue;
+        alive = true;
+        if (k < 0) continue;
+        const e = k * k * (3 - 2 * k);                  // ease in-out
+        const x = r.x0 + (target.x - r.x0) * e + Math.sin(k * Math.PI) * r.sway;
+        const y = r.y0 + (target.y - r.y0) * e;
+        const size = RUNE_PX * 1.4 * (1 - 0.8 * e);
+        ctx.globalAlpha = Math.min(1, (1 - k) * 2.5);
+        drawRune(ctx, { rune: r.sprite, x, y, rot: r.rot + r.spin * t, scale: size / RUNE_PX });
+      }
+      ctx.globalAlpha = 1;
+      if (alive) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, this.w, this.h);
+    };
+    requestAnimationFrame(step);
+  }
+
   // Average pile height as a 0..1 fraction of the screen.
   get level() {
     if (!this.heights) return 0;

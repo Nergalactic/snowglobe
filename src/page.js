@@ -90,6 +90,20 @@ export class Page {
     this.crystal = new Crystal(btn.querySelector("canvas"));
   }
 
+  // Clear the page for the finale: only the panorama is left.
+  finale() {
+    this.trailOn = false;
+    if (this.crystal) this.crystal.stop();
+    document.body.classList.add("finale");
+    $("popups").innerHTML = "";
+    for (const t of document.querySelectorAll(".trail")) t.remove();
+    // A single flash as the crystal breaks.
+    const flash = document.createElement("div");
+    flash.id = "flash";
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 1400);
+  }
+
   popup(cracked) {
     const layer = $("popups");
     // Oldest popups get cleared so the page never locks up.
