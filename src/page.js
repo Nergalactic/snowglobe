@@ -88,6 +88,9 @@ export class Page {
     btn.setAttribute("aria-label", "Shake");
     btn.innerHTML = '<canvas class="crystal-canvas"></canvas>';
     this.crystal = new Crystal(btn.querySelector("canvas"));
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      document.querySelector("#crystal-hint span").textContent = "Keep tapping to break the crystal";
+    }
   }
 
   // Clear the page for the finale: only the panorama is left.
