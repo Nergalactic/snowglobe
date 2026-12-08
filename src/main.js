@@ -61,8 +61,16 @@ controls.maxPolarAngle = Math.PI * 0.62;
 controls.autoRotate = false;
 controls.update();
 
-// Hide the "Drag to look around" hint once they've tried it.
-controls.addEventListener("start", () => document.getElementById("hint").classList.add("gone"));
+// Until the player first drags, the camera sways gently left and right on its
+// own to show the scene can be turned, and the "Drag to look around" pill
+// stays up. The first drag ends both.
+let hasDragged = false;
+controls.addEventListener("start", () => {
+  hasDragged = true;
+  controls.autoRotate = false;
+  document.getElementById("hint").classList.add("gone");
+});
+controls.autoRotate = true;
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -693,6 +701,7 @@ function animate() {
     if (s.position.y < -6) s.visible = false;
   }
 
+  if (!hasDragged) controls.autoRotateSpeed = Math.sin(t * 0.5) * 0.8;  // back-and-forth sway, about 10 degrees each way
   controls.update();
   // Camera kick on top of the orbit, decaying fast.
   camKick *= Math.exp(-dt * 6);
