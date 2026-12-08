@@ -117,7 +117,7 @@ export class Page {
     el.querySelector("button").addEventListener("click", () => el.remove());
 
     // Keep clear of the SHAKE button at the bottom center.
-    const w = Math.min(250, window.innerWidth * 0.6);
+    const w = window.innerWidth <= 600 ? 260 : 340;   // matches .popup width in style.css
     const maxX = window.innerWidth - w - 10;
     const maxY = window.innerHeight - 220;
     // Favor the left and right edges so the globe stays mostly visible.

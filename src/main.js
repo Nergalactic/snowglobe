@@ -214,10 +214,12 @@ globe.add(glass);
 
 const lightBulbs = [];
 const folks = [];
+let townGroup = null;
 
 function buildTown() {
   const town = new THREE.Group();
   globe.add(town);
+  townGroup = town;
 
   const snowMat = new THREE.MeshStandardMaterial({ color: 0xf3f5fb, roughness: 0.9 });
   const ground = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.62, 0.4, 48), snowMat);
@@ -425,8 +427,12 @@ function addCrack() {
 
 const shards = [];
 function shatter() {
+  // The whole snow globe goes: glass, base, and town. The rune crystal takes
+  // its place, hanging in the air (see page.js / crystal.js).
   glass.visible = false;
   cracks.visible = false;
+  for (const m of [base, ring, foot, townGroup]) m.visible = false;
+  for (const f of folks) if (f.userData.bubble) { f.userData.bubble.remove(); f.userData.bubble = null; }
   const shardMat = glassMat.clone();
   shardMat.opacity = 0.35;
   shardMat.side = THREE.DoubleSide;
@@ -512,7 +518,7 @@ function shake() {
   }
 
   // Townsfolk scream. More of them as it gets worse.
-  const talkers = 1 + Math.floor(level / 10) + (cracked ? 1 : 0);
+  const talkers = cracked ? 0 : 1 + Math.floor(level / 10);   // the town is gone after the crack
   for (let i = 0; i < talkers; i++) sayLine(folks[(Math.random() * folks.length) | 0]);
 
   // Last verdict: the glass starts cracking with each press.

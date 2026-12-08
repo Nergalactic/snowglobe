@@ -3,11 +3,11 @@
 import sys, numpy as np
 from scipy.io import wavfile
 from scipy.signal import fftconvolve, butter, lfilter
-DRY, WET, ECHO = 0.95, 0.95, 0.85
+DRY, WET, ECHO = 1.0, 0.6, 0.6
 sr,x=wavfile.read(sys.argv[1]); x=x.astype(np.float32)/32768
 rng=np.random.default_rng(3)
 x=np.concatenate([x,np.zeros(int(sr*6),np.float32)])
-T=4.8; n=int(sr*T); t=np.arange(n)/sr
+T=3.8; n=int(sr*T); t=np.arange(n)/sr
 def ir():
     h=rng.standard_normal(n).astype(np.float32)*np.exp(-t*6.9/T)
     b,a=butter(2,2800/(sr/2)); h=lfilter(b,a,h)
@@ -23,7 +23,7 @@ eL=echoes(x,[0.38,0.76,1.14,1.52],[0.55,0.0,0.3,0.0])
 eR=echoes(x,[0.38,0.76,1.14,1.52,1.9],[0.0,0.42,0.0,0.22,0.12])
 L=DRY*x+WET*fftconvolve(x,ir())[:len(x)]+ECHO*(eL+0.35*fftconvolve(eL,ir())[:len(x)])
 R=DRY*x+WET*fftconvolve(x,ir())[:len(x)]+ECHO*(eR+0.35*fftconvolve(eR,ir())[:len(x)])
-y=np.stack([L,R],1); y/=np.abs(y).max()/0.89
+y=np.stack([L,R],1); y/=np.abs(y).max()/0.8   # headroom so the mp3 never clips
 last=np.where(np.abs(y).max(1)>0.001)[0][-1]; y=y[:last+int(0.1*sr)]
 f=int(0.3*sr); y[-f:]*=np.linspace(1,0,f)[:,None]
 wavfile.write(sys.argv[2],sr,(y*32767).astype(np.int16)); print(round(len(y)/sr,2),'s')

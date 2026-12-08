@@ -264,12 +264,12 @@ body:is(.stage-3, .stage-4, .stage-5, .cracked) #shake {
 
 .popup {
   position: absolute;
-  width: 250px;
-  background: #ece9d8;
-  color: #111;
-  border: 2px solid #0a246a;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
-  font: 13px "Comic Sans MS", "Comic Neue", cursive;
+  width: 340px;
+  background: #f4f1e2;
+  color: #000;
+  border: 3px solid #0a246a;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+  font: 19px/1.35 "Comic Sans MS", "Comic Neue", cursive;
   pointer-events: auto;
   animation: bubble-pop 0.15s ease-out;
 }
@@ -277,17 +277,17 @@ body:is(.stage-3, .stage-4, .stage-5, .cracked) #shake {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(90deg, #0a246a, #a6caf0);
+  background: linear-gradient(90deg, #0a246a, #3a6fd0);
   color: #fff;
-  font: bold 12px Tahoma, Verdana, sans-serif;
-  padding: 3px 4px 3px 7px;
+  font: bold 15px Tahoma, Verdana, sans-serif;
+  padding: 5px 6px 5px 10px;
 }
 .popup-bar button {
-  width: 18px; height: 18px; padding: 0;
-  font: bold 11px Tahoma, sans-serif;
+  width: 24px; height: 24px; padding: 0;
+  font: bold 14px Tahoma, sans-serif;
   background: #ece9d8; border: 1px solid #333; cursor: pointer;
 }
-.popup-body { padding: 12px 10px 14px; line-height: 1.35; }
+.popup-body { padding: 14px 14px 16px; font-weight: bold; }
 
 /* ---------- Stage 4: I'm calling your mother ---------- */
 
@@ -321,18 +321,22 @@ body.cracked #mute { top: max(14px, env(safe-area-inset-top)); }
 /* ---------- The crystal shard button (after the crack) ---------- */
 
 body #shake.crystal {
+  /* hangs in the middle of the room where the snow globe was */
+  top: 54%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
   background: none;
   border: none;
   box-shadow: none;
   border-radius: 0;
   padding: 0;
-  width: min(80vw, 360px);
-  height: 96px;
+  width: min(86vw, 560px);
+  height: min(36vw, 230px);
   text-shadow: none;
-  filter: drop-shadow(0 0 10px rgba(150, 60, 255, 0.6));
-  animation: crystal-in 1.4s ease-out both, crystal-pulse 3.2s ease-in-out 1.4s infinite;
+  filter: drop-shadow(0 0 14px rgba(150, 60, 255, 0.6));
+  animation: crystal-in 1.4s ease-out both, crystal-float 4s ease-in-out 1.4s infinite;
 }
-body #shake.crystal:active { transform: translateX(-50%) scale(0.95); }
+body #shake.crystal:active { transform: translate(-50%, -50%) scale(0.95); }
 
 .crystal-canvas { position: absolute; inset: -10px 0; width: 100%; height: calc(100% + 20px); display: block; }
 
@@ -341,8 +345,9 @@ body #shake.crystal:active { transform: translateX(-50%) scale(0.95); }
   55% { opacity: 1; filter: brightness(1.6) drop-shadow(0 0 40px rgba(170, 80, 255, 1)); }
   100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(150, 60, 255, 0.6)); }
 }
-@keyframes crystal-pulse {
-  50% { transform: translateX(-50%) scale(1.03); }
+@keyframes crystal-float {
+  0%, 100% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, calc(-50% - 12px)) rotate(-1deg); }
 }
 
 /* ---------- Finale: only the panorama is left ---------- */
@@ -376,5 +381,5 @@ body.finale #viewer { animation: none; }
 @media (max-width: 600px) {
   #shake { height: 72px; font-size: 24px; }
   #hint { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 88px); }
-  .popup { width: 200px; }
+  .popup { width: 260px; font-size: 16px; }
 }
