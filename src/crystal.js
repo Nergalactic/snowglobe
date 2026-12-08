@@ -8,6 +8,7 @@
 
 import * as THREE from "three";
 import { makeRuneSprites } from "./runes.js";
+import { tiltAngle } from "./tilt.js";
 
 const PORTAL = "content/panoramas/portal.jpg";
 
@@ -218,6 +219,9 @@ export class Crystal {
       s.material.rotation += dt * u.speed * 0.5;
       s.material.opacity = 0.75 + 0.25 * taper;
     }
+    // Lean with the rest of the scene.
+    this.camera.lookAt(0, 0, 0);
+    this.camera.rotateZ(-tiltAngle());
     this.renderer.render(this.scene, this.camera);
   }
 }

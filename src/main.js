@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Carol } from "./audio.js";
 import { Flood } from "./flood.js";
 import { Page, PRESSES_TO_CRACK } from "./page.js";
+import { tiltAngle } from "./tilt.js";
 
 // ---------- Tunables ----------
 
@@ -709,6 +710,7 @@ function animate() {
   const ky = (Math.random() - 0.5) * camKick * 0.06;
   camera.position.x += kx;
   camera.position.y += ky;
+  camera.rotateZ(-tiltAngle());   // slow ship-like rock; controls.update() levels it again next frame
   roomCamera.quaternion.copy(camera.quaternion);
   renderer.clear();
   renderer.render(roomScene, roomCamera);
