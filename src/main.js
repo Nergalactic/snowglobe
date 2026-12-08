@@ -25,6 +25,10 @@ const GLITTER_COUNT = 2600;
 // Glitter starts as tasteful white and turns into Grandma's carpet.
 const UGLY = ["#6e4a2a", "#8b5a2b", "#d9c21b", "#c9b037", "#a6d10f", "#b5e61d"].map((c) => new THREE.Color(c));
 const SNOW = new THREE.Color("#f4f6ff");
+// The "snow" was never quite clean: about 30% of the flakes are brown
+// from the very first frame.
+const SNOW_BROWNS = ["#3a2210", "#4a2c14", "#5a3618"].map((c) => new THREE.Color(c));
+const BROWN_SHARE = 0.3;
 // Christmas lights: warm white while classy, then the same ugly set.
 const WARM = new THREE.Color("#ffd89a");
 
@@ -371,6 +375,7 @@ const col = new Float32Array(GLITTER_COUNT * 3);
 const vel = new Float32Array(GLITTER_COUNT * 3);
 const uglyAt = new Float32Array(GLITTER_COUNT);   // each flake turns ugly at its own threshold
 const uglyColor = [];
+const snowColor = [];   // each flake's starting color: white, or one of the browns
 
 for (let i = 0; i < GLITTER_COUNT; i++) {
   // Start settled on the ground, like a globe that's been sitting on a shelf.
@@ -379,7 +384,8 @@ for (let i = 0; i < GLITTER_COUNT; i++) {
   pos[i * 3] = Math.cos(a) * r;
   pos[i * 3 + 1] = FLOOR_Y + Math.random() * 0.01;
   pos[i * 3 + 2] = Math.sin(a) * r;
-  SNOW.toArray(col, i * 3);
+  snowColor.push(Math.random() < BROWN_SHARE ? SNOW_BROWNS[(Math.random() * SNOW_BROWNS.length) | 0] : SNOW);
+  snowColor[i].toArray(col, i * 3);
   uglyAt[i] = Math.random() * 0.95 + 0.03;
   uglyColor.push(UGLY[(Math.random() * UGLY.length) | 0]);
 }
@@ -402,7 +408,7 @@ globe.add(glitter);
 
 function recolorGlitter(ugliness) {
   for (let i = 0; i < GLITTER_COUNT; i++) {
-    (ugliness >= uglyAt[i] ? uglyColor[i] : SNOW).toArray(col, i * 3);
+    (ugliness >= uglyAt[i] ? uglyColor[i] : snowColor[i]).toArray(col, i * 3);
   }
   glitterGeo.attributes.color.needsUpdate = true;
 }
