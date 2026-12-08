@@ -17,7 +17,7 @@ Every press stirs up the glitter, sends the townsfolk running in circles, speeds
 | 20–24 | I'm calling your mother. | The page wobbles, the verdict blinks, buzzsaw music with a sour harmony |
 | 25–29 | Out of the will. | The glass cracks a little more with every press |
 | 30–39 | Out of the will. | The globe shatters, the room becomes a portal, the button becomes a rune crystal, and every press pours more glitter and red runes onto the page |
-| 40 | | The crystal shatters, its runes drift up into what's coming through the portal, the music dies, and everything is wiped away except the final panorama |
+| 40 | | The crystal shatters, its runes drift up into what's coming through the portal, the music dies, a voice wishes you a Merry Christmas, and everything is wiped away except the final panorama |
 
 The runes appear only after the crack. All flashing stays at or under 3 flashes per second.
 
@@ -47,12 +47,15 @@ In the browser console, `__globe.shake()` presses the button for you.
 | `src/crystal.js` | The 3D rune crystal that replaces the button after the crack |
 | `art-masters/` | Unused alternate art |
 | `art-prompts.md` | The Panopulse prompts for those panoramas |
+| `content/audio/finale_line.mp3` | The voice at the finale, with cavern reverb and echoes baked in |
+| `scripts/cavern.py` | Adds that reverb and echo to a dry recording (`art-masters/finale_line_dry.mp3` is the original) |
 | `fonts/` | Comic Neue, so Comic Sans-style text looks right on phones too |
 
 ## Credits
 
 - Built by Nergalactic with Claude
 - Panoramas: AI-generated with Panopulse
+- Finale voice: generated with ElevenLabs
 - Jingle Bells by James Lord Pierpont (1857), public domain; arrangement synthesized in the browser
 - Three.js, vendored under its MIT license
 - Comic Neue, under the SIL Open Font License

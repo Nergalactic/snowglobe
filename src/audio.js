@@ -5,6 +5,8 @@
 // window. Because tempo and every "badness" knob are read at schedule time,
 // raising the chaos level changes the music on the very next note.
 
+const FINALE_LINE = "content/audio/finale_line.mp3";  // "Merry Christmas, ya filthy animal!"
+
 const TICKS_PER_BEAT = 4;
 const TICKS_PER_BAR = 16;
 
@@ -60,6 +62,15 @@ export class Carol {
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.22;
     this.master.connect(this.ctx.destination);
+    // The voice line gets its own channel at full volume; the music sits low.
+    this.voiceGain = this.ctx.createGain();
+    this.voiceGain.gain.value = this.muted ? 0 : 1;
+    this.voiceGain.connect(this.ctx.destination);
+    // Load the finale line now so it's ready long before press 40.
+    this.finaleLine = fetch(FINALE_LINE)
+      .then((r) => r.arrayBuffer())
+      .then((b) => this.ctx.decodeAudioData(b))
+      .catch(() => null);
 
     // One reusable second of white noise for the sleigh bells.
     const len = this.ctx.sampleRate;
@@ -82,16 +93,26 @@ export class Carol {
     osc.frequency.setValueAtTime(90, now);
     osc.frequency.exponentialRampToValueAtTime(28, now + 2.5);
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0.9, now);
+    env.gain.setValueAtTime(0.6, now);
     env.gain.exponentialRampToValueAtTime(0.001, now + 3);
     osc.connect(env).connect(this.master);
     osc.start(now);
     osc.stop(now + 3.1);
+
+    // The demon's farewell, a beat after the crystal breaks.
+    this.finaleLine.then((buf) => {
+      if (!buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.voiceGain);
+      src.start(Math.max(ctx.currentTime, now + 0.25));
+    });
   }
 
   setMuted(muted) {
     this.muted = muted;
     if (this.master) this.master.gain.setTargetAtTime(muted ? 0 : 0.22, this.ctx.currentTime, 0.05);
+    if (this.voiceGain) this.voiceGain.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.05);
   }
 
   // Rank 0..5 from the level, 6 once cracked.
