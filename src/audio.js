@@ -62,15 +62,12 @@ export class Carol {
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.22;
     this.master.connect(this.ctx.destination);
-    // The voice line gets its own channel at full volume; the music sits low.
-    this.voiceGain = this.ctx.createGain();
-    this.voiceGain.gain.value = this.muted ? 0 : 1;
-    this.voiceGain.connect(this.ctx.destination);
-    // Load the finale line now so it's ready long before press 40.
-    this.finaleLine = fetch(FINALE_LINE)
-      .then((r) => r.arrayBuffer())
-      .then((b) => this.ctx.decodeAudioData(b))
-      .catch(() => null);
+    // The finale voice plays through a plain <audio> element instead of the
+    // synth graph, so it doesn't depend on the music's audio context. It's
+    // preloaded here, on the first press, so it's ready long before press 40.
+    this.voiceLine = new Audio(FINALE_LINE);
+    this.voiceLine.preload = "auto";
+    this.voiceLine.load();
 
     // One reusable second of white noise for the sleigh bells.
     const len = this.ctx.sampleRate;
@@ -100,19 +97,17 @@ export class Carol {
     osc.stop(now + 3.1);
 
     // The demon's farewell, a beat after the crystal breaks.
-    this.finaleLine.then((buf) => {
-      if (!buf) return;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(this.voiceGain);
-      src.start(Math.max(ctx.currentTime, now + 0.25));
-    });
+    setTimeout(() => {
+      this.voiceLine.muted = this.muted;
+      this.voiceLine.currentTime = 0;
+      this.voiceLine.play().catch((err) => console.warn("[snowglobe] finale voice could not play:", err));
+    }, 250);
   }
 
   setMuted(muted) {
     this.muted = muted;
     if (this.master) this.master.gain.setTargetAtTime(muted ? 0 : 0.22, this.ctx.currentTime, 0.05);
-    if (this.voiceGain) this.voiceGain.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.05);
+    if (this.voiceLine) this.voiceLine.muted = muted;
   }
 
   // Rank 0..5 from the level, 6 once cracked.
