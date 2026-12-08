@@ -75,6 +75,8 @@ export class Carol {
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
 
+    this.buildWeirdBus();
+
     this.tick = 0;
     this.nextTime = this.ctx.currentTime + 0.05;
     this.timer = setInterval(() => this.schedule(), 25);
@@ -117,7 +119,79 @@ export class Carol {
 
   get bpm() {
     const base = 104 + this.level * 6;                 // 104 -> 284
-    return Math.min(400, base + this.overflow * 4);    // keeps creeping after the crack
+    const bpm = Math.min(400, base + this.overflow * 4);  // keeps creeping after the crack
+    if (!this.cracked || !this.ctx) return bpm;
+    // After the crack the tempo warps like a stretched tape: it drifts, and
+    // every few seconds it sags almost to a stop before lurching back.
+    const t = this.ctx.currentTime;
+    const drift = 1 + 0.3 * Math.sin(t * 0.9) + 0.15 * Math.sin(t * 2.3);
+    const sag = Math.sin(t * 0.45) > 0.85 ? 0.3 : 1;
+    return Math.max(50, bpm * 0.75 * drift * sag);
+  }
+
+  // Everything that plays after the crack goes through this chain:
+  // bit-crush distortion -> a resonant filter that sweeps up and down ->
+  // half dry, half ring-modulated (that metallic, robotic warble) -> a
+  // warbling feedback echo. It's built at the start but stays silent
+  // until notes are routed into it.
+  buildWeirdBus() {
+    const ctx = this.ctx;
+    this.weird = ctx.createGain();
+    this.weird.gain.value = 0.35;   // the fuzz adds a lot of loudness, so it goes in quieter
+
+    const crush = ctx.createWaveShaper();
+    const n = 1024, steps = 6, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      curve[i] = Math.round(Math.tanh(x * 2.5) * steps) / steps;  // fuzz, then chunky steps
+    }
+    crush.curve = curve;
+
+    const sweep = ctx.createBiquadFilter();
+    sweep.type = "lowpass";
+    sweep.frequency.value = 1400;
+    sweep.Q.value = 12;
+    const sweepLfo = ctx.createOscillator();
+    const sweepDepth = ctx.createGain();
+    sweepLfo.frequency.value = 0.35;
+    sweepDepth.gain.value = 1200;
+    sweepLfo.connect(sweepDepth).connect(sweep.frequency);
+    sweepLfo.start();
+
+    const dry = ctx.createGain();
+    dry.gain.value = 0.3;
+    const ring = ctx.createGain();
+    ring.gain.value = 0;                       // the oscillator below does all the work
+    this.ringOsc = ctx.createOscillator();
+    this.ringOsc.type = "sine";
+    this.ringOsc.frequency.value = 80;
+    this.ringOsc.connect(ring.gain);
+    this.ringOsc.start();
+    const ringOut = ctx.createGain();
+    ringOut.gain.value = 0.5;
+
+    const mix = ctx.createGain();
+    this.weird.connect(crush).connect(sweep);
+    sweep.connect(dry).connect(mix);
+    sweep.connect(ring).connect(ringOut).connect(mix);
+
+    // Echo whose delay time wobbles, so every repeat bends in pitch.
+    const delay = ctx.createDelay(1.5);
+    delay.delayTime.value = 0.31;
+    const delayLfo = ctx.createOscillator();
+    const delayDepth = ctx.createGain();
+    delayLfo.frequency.value = 0.22;
+    delayDepth.gain.value = 0.025;
+    delayLfo.connect(delayDepth).connect(delay.delayTime);
+    delayLfo.start();
+    const feedback = ctx.createGain();
+    feedback.gain.value = 0.5;
+    const echoOut = ctx.createGain();
+    echoOut.gain.value = 0.6;
+    mix.connect(delay);
+    delay.connect(feedback).connect(delay);
+    delay.connect(echoOut).connect(this.master);
+    mix.connect(this.master);
   }
 
   schedule() {
@@ -135,8 +209,15 @@ export class Carol {
     const rank = this.rank;
     const tickLen = 60 / this.bpm / TICKS_PER_BEAT;
 
+    // Retune the ring modulator now and then so the warble keeps changing.
+    if (this.cracked && t % TICKS_PER_BAR === 0) {
+      this.ringOsc.frequency.setTargetAtTime(30 + Math.random() * 300, when, 0.3);
+    }
+
     const mel = melodyAt.get(t);
-    if (mel) {
+    if (mel && this.cracked) {
+      this.weirdNote(mel, when, tickLen);
+    } else if (mel) {
       const [note, ticks] = mel;
       const dur = ticks * tickLen;
       // Music box -> chiptune -> buzzsaw.
@@ -163,7 +244,33 @@ export class Carol {
     }
   }
 
-  voice(freq, when, dur, wave, gain, wobbleCents) {
+  // After the crack each melody note might jump an octave, slide off pitch,
+  // stutter, or pick a random waveform, and the oddness grows with every
+  // press on the crystal. Some notes get a ghost twin a weird interval away.
+  weirdNote([note, ticks], when, tickLen) {
+    const odd = Math.min(1, 0.45 + this.overflow * 0.06);
+    const waves = ["sawtooth", "square", "triangle", "sine"];
+    let n = note;
+    if (Math.random() < 0.25 * odd) n += Math.random() < 0.5 ? 12 : -12;
+    const dur = ticks * tickLen;
+    const wave = waves[(Math.random() * waves.length) | 0];
+    const bend = Math.random() < 0.4 * odd ? (Math.random() - 0.5) * 1200 : 0;
+    if (Math.random() < 0.2 * odd) {
+      // stutter: the note chops into quick repeats
+      const parts = 3 + ((Math.random() * 3) | 0);
+      for (let i = 0; i < parts; i++) {
+        this.voice(midiToHz(n), when + (i * dur) / parts, dur / parts, wave, 0.25, 30, bend);
+      }
+    } else {
+      this.voice(midiToHz(n), when, dur, wave, 0.28, 40 + this.overflow * 6, bend);
+    }
+    if (Math.random() < 0.35 * odd) {
+      const interval = [1, 6, 11, -5, 13][(Math.random() * 5) | 0];
+      this.voice(midiToHz(n + interval), when + tickLen * 0.5, dur, "square", 0.1, 60, -bend);
+    }
+  }
+
+  voice(freq, when, dur, wave, gain, wobbleCents, bendCents = 0) {
     const ctx = this.ctx;
     const osc = ctx.createOscillator();
     osc.type = wave;
@@ -180,11 +287,18 @@ export class Carol {
       lfo.stop(when + dur + 0.1);
     }
 
+    // Pitch slide across the note (only used after the crack).
+    if (bendCents) {
+      osc.detune.setValueAtTime(0, when);
+      osc.detune.linearRampToValueAtTime(bendCents, when + dur);
+    }
+
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, when);
     env.gain.linearRampToValueAtTime(gain, when + 0.01);
     env.gain.exponentialRampToValueAtTime(0.001, when + Math.max(0.08, dur * 0.95));
-    osc.connect(env).connect(this.master);
+    // After the crack, everything goes through the weird effects chain.
+    osc.connect(env).connect(this.cracked ? this.weird : this.master);
     osc.start(when);
     osc.stop(when + dur + 0.05);
   }
