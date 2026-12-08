@@ -2,20 +2,10 @@
 // stage classes that make the CSS progressively worse, popups, and the
 // cursor glitter trail.
 
-import { makeRuneSprites } from "./runes.js";
+import { Crystal } from "./crystal.js";
 
 export const PRESSES_TO_CRACK = 30;
 
-// The jagged, sideways shard the button becomes at the crack (percent coords).
-const SHARD = [
-  [0, 56], [5, 34], [16, 26], [27, 10], [41, 20], [55, 0], [68, 15], [81, 8], [93, 24], [100, 48],
-  [95, 68], [84, 86], [70, 80], [56, 100], [42, 88], [28, 94], [15, 82], [6, 74],
-];
-// A few inner facet lines so it reads as cut crystal.
-const FACETS = [
-  [[16, 26], [30, 55]], [[30, 55], [55, 0]], [[30, 55], [42, 88]], [[30, 55], [5, 34]],
-  [[55, 0], [70, 52]], [[70, 52], [93, 24]], [[70, 52], [84, 86]], [[70, 52], [56, 100]], [[30, 55], [70, 52]],
-];
 
 export const VERDICTS = [
   "Lovely, dear.",
@@ -90,21 +80,14 @@ export class Page {
     }
   }
 
-  // At the crack the button becomes a translucent purple-black crystal shard
-  // with red runes swirling inside it. No text; it fades in with a glow.
+  // At the crack the button becomes a 3D crystal shard (crystal.js) with red
+  // runes drifting inside it. No text; it fades in with a glow.
   makeCrystal() {
     const btn = $("shake");
     btn.classList.add("crystal");
     btn.setAttribute("aria-label", "Shake");
-    const poly = SHARD.map(([x, y]) => `${x}% ${y}%`).join(", ");
-    const pts = SHARD.map(([x, y]) => `${x},${y}`).join(" ");
-    const lines = FACETS.map(([[x1, y1], [x2, y2]]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`).join("");
-    btn.innerHTML = `
-      <span class="crystal-body" style="clip-path: polygon(${poly})"><canvas></canvas></span>
-      <svg class="crystal-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <g class="facets">${lines}</g><polygon points="${pts}"/>
-      </svg>`;
-    this.crystal = new RuneSwirl(btn.querySelector("canvas"));
+    btn.innerHTML = '<canvas class="crystal-canvas"></canvas>';
+    this.crystal = new Crystal(btn.querySelector("canvas"));
   }
 
   popup(cracked) {
@@ -151,58 +134,3 @@ export class Page {
   }
 }
 
-// Red runes orbiting inside the crystal on a flattened ellipse, nearer ones
-// bigger and brighter. Each press spins them faster for a moment.
-class RuneSwirl {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
-    this.sprites = makeRuneSprites(44);
-    this.boost = 0;
-    this.runes = Array.from({ length: 16 }, () => ({
-      a: Math.random() * Math.PI * 2,
-      r: 0.35 + Math.random() * 0.65,
-      speed: (0.5 + Math.random() * 0.7) * (Math.random() < 0.85 ? 1 : -1),
-      sprite: this.sprites[(Math.random() * this.sprites.length) | 0],
-      rot: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 2,
-    }));
-    this.last = performance.now();
-    const loop = (now) => {
-      this.frame(Math.min(0.05, (now - this.last) / 1000));
-      this.last = now;
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  }
-
-  kick() { this.boost = Math.min(6, this.boost + 2.5); }
-
-  frame(dt) {
-    const { canvas, ctx } = this;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = "lighter";
-    this.boost *= Math.exp(-dt * 1.5);
-    const cx = w / 2, cy = h / 2;
-    for (const r of this.runes) {
-      r.a += r.speed * (1 + this.boost) * dt;
-      r.rot += r.spin * (1 + this.boost) * dt;
-      const depth = (Math.sin(r.a) + 1) / 2;          // 0 = far, 1 = near
-      const x = cx + Math.cos(r.a) * r.r * w * 0.42;
-      const y = cy + Math.sin(r.a) * r.r * h * 0.3;
-      const size = h * (0.32 + 0.3 * depth);
-      ctx.globalAlpha = 0.3 + 0.7 * depth;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(r.rot);
-      ctx.drawImage(r.sprite, -size / 2, -size / 2, size, size);
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-  }
-}
