@@ -1,0 +1,327 @@
+/* Snow Globe of Chaos
+   The page starts classy (stage-0) and each Grandma verdict adds a layer of
+   bad taste. Body classes: stage-0 ... stage-5, then "cracked".
+   Every blink/flash here runs at 1-2 Hz, under the 3 Hz photosensitivity limit. */
+
+@font-face {
+  font-family: "Comic Neue";
+  src: url("fonts/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Comic Neue";
+  src: url("fonts/comic-neue-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0d14;
+  color: #e9e2cf;
+  font-family: Georgia, "Times New Roman", serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  touch-action: none;
+  z-index: 0;
+}
+
+/* ---------- Layers ---------- */
+
+#bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+#ui      { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#ui > *  { pointer-events: auto; }
+#flood   { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; }
+#shake   { z-index: 30; }
+
+/* ---------- Classy defaults (stage 0) ---------- */
+
+#masthead {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: min(92vw, 720px);
+  pointer-events: none;
+}
+
+#title {
+  margin: 0;
+  font-weight: normal;
+  font-size: clamp(26px, 4.4vw, 44px);
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+  color: #f3ead2;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+#title-chaos { display: none; }
+
+#subtitle {
+  margin: 6px 0 0;
+  font-style: italic;
+  font-size: clamp(13px, 1.6vw, 16px);
+  color: #c9bc98;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+#verdict {
+  position: absolute;
+  top: calc(max(18px, env(safe-area-inset-top)) + clamp(78px, 9vw, 104px));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: min(80vw, 360px);
+  pointer-events: none;
+}
+#verdict-label {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(201, 188, 152, 0.7);
+}
+#verdict-text {
+  font-size: clamp(16px, 2vw, 20px);
+  margin: 2px 0 8px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+#meter {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#meter-fill {
+  height: 100%;
+  width: 0%;
+  background: #c8a24a;
+  transition: width 0.25s ease-out;
+}
+
+#mute {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #c9bc98;
+  border: 1px solid rgba(201, 188, 152, 0.35);
+  border-radius: 4px;
+  font: 12px Georgia, serif;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+#hint {
+  position: absolute;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 104px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(233, 226, 207, 0.65);
+  pointer-events: none;
+  transition: opacity 1s;
+}
+#hint.gone { opacity: 0; }
+
+#shake {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(78vw, 340px);
+  height: 84px;
+  border-radius: 42px;
+  border: 1px solid #d9b866;
+  background: linear-gradient(#8e1b22, #5e0f15);
+  color: #f6e7c1;
+  font: 28px Georgia, serif;
+  letter-spacing: 0.2em;
+  font-variant: small-caps;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  user-select: none;
+  touch-action: manipulation;
+}
+#shake:active { transform: translateX(-50%) scale(0.96); }
+
+#marquee { display: none; }
+#popups { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---------- Speech bubbles ---------- */
+
+.bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #fff;
+  color: #111;
+  font: bold 13px "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+  padding: 5px 9px;
+  border-radius: 12px;
+  border: 2px solid #111;
+  white-space: nowrap;
+  animation: bubble-pop 0.18s ease-out;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: #111;
+}
+@keyframes bubble-pop { from { transform: translate(-50%, -100%) scale(0.4); } }
+
+/* ---------- Stage 1: Careful now ---------- */
+
+.stage-1 #title { text-shadow: 0 0 12px #e7c65b, 0 2px 18px rgba(0, 0, 0, 0.6); }
+.stage-1 #meter-fill { background: linear-gradient(90deg, #c8a24a, #e0d21a); }
+.stage-1 #shake { background: linear-gradient(#b3121c, #6d0b12); border-color: #f0d36b; }
+
+/* ---------- Stage 2: That was a gift ---------- */
+
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #title-chaos { display: inline; }
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) :is(#title, #subtitle, #verdict, #mute, #shake) {
+  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+  font-variant: normal;
+}
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #title {
+  background: linear-gradient(90deg, #8b5a2b, #d9c21b, #a6d10f, #d9c21b, #8b5a2b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(3px 3px 0 #3b2208);
+}
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #marquee {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  background: #d9c21b;
+  color: #5a3a12;
+  border-bottom: 3px dashed #6e4a2a;
+  overflow: hidden;
+  white-space: nowrap;
+  font: bold 15px/26px "Comic Sans MS", "Comic Neue", cursive;
+  pointer-events: none;
+}
+#marquee span { display: inline-block; padding-left: 100%; animation: marquee 14s linear infinite; }
+@keyframes marquee { to { transform: translateX(-100%); } }
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #masthead { top: 36px; }
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #verdict { top: calc(36px + clamp(78px, 9vw, 104px)); }
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #mute { top: 34px; }
+body:is(.stage-2, .stage-3, .stage-4, .stage-5, .cracked) #shake {
+  background: linear-gradient(#a6d10f, #6e8f05);
+  color: #5a3a12;
+  border: 4px dotted #8b5a2b;
+  letter-spacing: 0.05em;
+  font-weight: bold;
+}
+
+/* ---------- Stage 3: Put it DOWN ---------- */
+
+body:is(.stage-3, .stage-4, .stage-5, .cracked) #ui::before {
+  /* candy-cane frame, but in Grandma's carpet colors */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 14px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #6e4a2a 0 14px, #d9c21b 14px 28px, #a6d10f 28px 42px) 14;
+  pointer-events: none;
+}
+body:is(.stage-3, .stage-4, .stage-5, .cracked) #verdict-text {
+  font-size: clamp(20px, 3vw, 28px);
+  color: #e0d21a;
+  -webkit-text-stroke: 1px #3b2208;
+}
+body:is(.stage-3, .stage-4, .stage-5, .cracked) #shake {
+  background: repeating-linear-gradient(-45deg, #d9c21b 0 16px, #8b5a2b 16px 32px);
+  color: #1d1204;
+  text-shadow: 0 0 4px #fff, 0 0 2px #fff;
+}
+
+.popup {
+  position: absolute;
+  width: 250px;
+  background: #ece9d8;
+  color: #111;
+  border: 2px solid #0a246a;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font: 13px "Comic Sans MS", "Comic Neue", cursive;
+  pointer-events: auto;
+  animation: bubble-pop 0.15s ease-out;
+}
+.popup-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg, #0a246a, #a6caf0);
+  color: #fff;
+  font: bold 12px Tahoma, Verdana, sans-serif;
+  padding: 3px 4px 3px 7px;
+}
+.popup-bar button {
+  width: 18px; height: 18px; padding: 0;
+  font: bold 11px Tahoma, sans-serif;
+  background: #ece9d8; border: 1px solid #333; cursor: pointer;
+}
+.popup-body { padding: 12px 10px 14px; line-height: 1.35; }
+
+/* ---------- Stage 4: I'm calling your mother ---------- */
+
+body:is(.stage-4, .stage-5, .cracked) #ui { animation: wobble 2.4s ease-in-out infinite; }
+@keyframes wobble { 50% { transform: rotate(-1.2deg) translateY(3px); } }
+body:is(.stage-4, .stage-5, .cracked) #verdict-text { animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+body:is(.stage-4, .stage-5, .cracked) #subtitle { font-family: Impact, "Arial Black", sans-serif; color: #a6d10f; letter-spacing: 0.04em; }
+
+/* ---------- Stage 5: Out of the will ---------- */
+
+body:is(.stage-5, .cracked) #viewer { animation: queasy 6s linear infinite; }
+@keyframes queasy { 50% { filter: hue-rotate(40deg) saturate(1.6); } }
+body:is(.stage-5, .cracked) #shake { animation: throb 0.6s ease-in-out infinite; }
+@keyframes throb { 50% { transform: translateX(-50%) scale(1.06); } }
+
+/* ---------- Cracked ---------- */
+
+.cracked #masthead { animation: masthead-wobble 1.2s ease-in-out infinite; }
+@keyframes masthead-wobble {
+  0%, 100% { transform: translateX(-50%) rotate(1.5deg); }
+  50% { transform: translateX(-50%) rotate(-1.5deg); }
+}
+
+/* ---------- Cursor glitter trail ---------- */
+
+.trail {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 25;
+  animation: trail-fall 0.9s ease-in forwards;
+}
+@keyframes trail-fall { to { transform: translateY(40px) rotate(180deg); opacity: 0; } }
+
+@media (max-width: 600px) {
+  #shake { height: 72px; font-size: 24px; }
+  #hint { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 88px); }
+  .popup { width: 200px; }
+}

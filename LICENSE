@@ -1,0 +1,29 @@
+Copyright (c) 2026 Nergalactic. All rights reserved.
+
+OWNERSHIP
+
+Nergalactic owns Snow Globe of Chaos and everything created for it, including:
+
+- all images: panoramas and promotional art
+- all code, except the third-party software listed below
+- the in-browser music arrangement and sound design
+- the characters, writing, and dialogue
+
+"Jingle Bells" itself (James Lord Pierpont, 1857) is in the public domain.
+Only this game's arrangement of it is covered here.
+
+PERMISSIONS
+
+This game is published so it can be played and viewed. No permission is
+granted to copy, modify, distribute, sell, or reuse any part of it, in whole
+or in part, without prior written permission from Nergalactic.
+
+THIRD-PARTY SOFTWARE
+
+Third-party software included in this repository is not owned by Nergalactic
+and keeps its own license:
+
+- Three.js (vendor/three/) is licensed under the MIT License. See
+  vendor/three/LICENSE.
+- Comic Neue (fonts/) is licensed under the SIL Open Font License 1.1. See
+  fonts/OFL-LICENSE.txt.

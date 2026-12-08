@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>The Snow Globe</title>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body class="stage-0">
+
+<!-- Layer 0: the 3D room, globe, and town -->
+<canvas id="viewer"></canvas>
+
+<!-- Layer 1: speech bubbles pinned to townsfolk -->
+<div id="bubbles"></div>
+
+<!-- Layer 2: the page chrome that slowly falls apart -->
+<div id="ui">
+  <div id="marquee" aria-hidden="true"><span>&#9888; GLITTER ADVISORY IN EFFECT &#9888; DO NOT SHAKE THE HEIRLOOM &#9888; GRANDMA IS WATCHING &#9888; GLITTER ADVISORY IN EFFECT &#9888; DO NOT SHAKE THE HEIRLOOM &#9888; GRANDMA IS WATCHING &#9888;</span></div>
+
+  <header id="masthead">
+    <h1 id="title">The Snow Globe<span id="title-chaos"> of CHAOS</span></h1>
+    <p id="subtitle">A family heirloom. Please handle with care.</p>
+  </header>
+
+  <section id="verdict" aria-live="polite">
+    <div id="verdict-label">Grandma's verdict</div>
+    <div id="verdict-text">Lovely, dear.</div>
+    <div id="meter"><div id="meter-fill"></div></div>
+  </section>
+
+  <button id="mute" aria-pressed="false">Sound: on</button>
+  <p id="hint">Drag to look around</p>
+  <div id="popups"></div>
+</div>
+
+<!-- Layer 3: glitter that escapes the globe and buries the page -->
+<canvas id="flood"></canvas>
+
+<!-- Layer 4: the button always stays on top so the chaos can continue -->
+<button id="shake">Shake</button>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
