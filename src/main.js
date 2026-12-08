@@ -32,15 +32,35 @@ const BROWN_SHARE = 0.3;
 // Christmas lights: warm white while classy, then the same ugly set.
 const WARM = new THREE.Color("#ffd89a");
 
-const PANIC_LINES = [
-  "AAAAAAH!", "THE SKY IS FALLING AND IT'S SPARKLY!", "MY HOUSE!!", "NOT THE GINGERBREAD!",
-  "WHY IS IT BROWN?!", "IT'S IN MY MOUTH!", "WE'RE ALL GONNA DIE (FESTIVELY)!",
-  "WHO KEEPS DOING THIS?!", "I CAN'T SEE!!", "SAVE THE FRUITCAKE!", "EVERY ELF FOR HIMSELF!", "MOMMY!!",
+// What the townsfolk scream, one tier per Grandma verdict (5 presses each).
+// They start alarmed, get grossed out by the brown snow, and end in pure terror.
+const PANIC_TIERS = [
+  [ // Lovely, dear.
+    "WHOA WHOA WHOA!", "IS IT SNOWING INDOORS?!", "HOLD ONTO YOUR HATS!",
+    "SOMEBODY'S SHAKING US AGAIN!", "WHY IS SOME OF THE SNOW BROWN?", "EW. THAT ONE WAS WARM.",
+  ],
+  [ // Careful now.
+    "IT'S IN MY SCARF!", "THE SNOW IS CRUNCHY. WHY IS IT CRUNCHY?", "WHO PUT GRAVY IN THE SNOW?!",
+    "I JUST SHOVELED THAT!", "MY MOUTH WAS OPEN!!", "NOT AGAIN!!",
+  ],
+  [ // That was a gift.
+    "DON'T EAT THE YELLOW ONES!", "WHY IS IT BROWN?!", "IT SMELLS LIKE OLD CARPET!",
+    "I'M GONNA BE SICK!", "NOT THE GINGERBREAD!", "IT'S IN MY SOCKS!!",
+  ],
+  [ // Put it DOWN.
+    "IT'S GREEN NOW?! WHY IS IT GREEN?!", "THE SKY IS FALLING AND IT'S SPARKLY!", "IT'S STICKY!! WHY IS IT STICKY?!",
+    "I CAN TASTE COLORS!", "SAVE THE FRUITCAKE!", "WHO KEEPS DOING THIS?!",
+  ],
+  [ // I'm calling your mother.
+    "WE'RE ALL GONNA DIE (FESTIVELY)!", "EVERY ELF FOR HIMSELF!", "I'M SNEEZING SEQUINS!",
+    "I'VE SWALLOWED SO MUCH GLITTER!", "I CAN'T SEE!!", "MOMMY!!",
+  ],
+  [ // Out of the will.
+    "THE DOME IS CRACKING!!", "THIS IS HOW IT ENDS!", "IT'S ALL BROWN! IT'S ALL SO BROWN!",
+    "I CAN SEE THE BIG ROOM!!", "AAAAAAAAAAAAAH!!", "TELL THE SNOWMAN I'M SORRY!!",
+  ],
 ];
-const PANIC_LINES_FREE = [
-  "THE DOME IS GONE!!", "THE AIR!! IT'S SO THIN!!", "IT'S EVERYWHERE!!", "WE'RE IN THE BIG ROOM!!",
-  "IS THAT A GIANT CARPET?!", "RUN TOWARD THE COUCH!!",
-];
+const recentLines = [];   // so the same line doesn't come back right away
 
 // ---------- Renderer, camera, controls ----------
 
@@ -492,10 +512,16 @@ const jolt = { p: new THREE.Vector3(), v: new THREE.Vector3(), rot: 0, rotV: 0 }
 let camKick = 0;
 
 function sayLine(folk) {
-  const lines = cracked && Math.random() < 0.6 ? PANIC_LINES_FREE : PANIC_LINES;
+  // Mostly lines from the current verdict, sometimes one from the tier before.
+  const tier = Math.min(5, Math.floor(presses / 5));
+  const pool = tier > 0 && Math.random() < 0.25 ? PANIC_TIERS[tier - 1] : PANIC_TIERS[tier];
+  const fresh = pool.filter((l) => !recentLines.includes(l));
+  const line = (fresh.length ? fresh : pool)[(Math.random() * (fresh.length || pool.length)) | 0];
+  recentLines.push(line);
+  if (recentLines.length > 6) recentLines.shift();
   const el = document.createElement("div");
   el.className = "bubble";
-  el.textContent = lines[(Math.random() * lines.length) | 0];
+  el.textContent = line;
   document.getElementById("bubbles").appendChild(el);
   if (folk.userData.bubble) folk.userData.bubble.remove();
   folk.userData.bubble = el;
