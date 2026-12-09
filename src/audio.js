@@ -6,6 +6,7 @@
 // raising the chaos level changes the music on the very next note.
 
 const FINALE_LINE = "content/audio/finale_line.mp3";  // "Merry Christmas, ya filthy animal!"
+export const VOICE_DELAY_MS = 250;   // gap between the crystal breaking and the voice (the caption uses it too)
 
 const TICKS_PER_BEAT = 4;
 const TICKS_PER_BAR = 16;
@@ -112,7 +113,7 @@ export class Carol {
       this.voiceLine.muted = this.muted;
       this.voiceLine.currentTime = 0;
       this.voiceLine.play().catch((err) => console.warn("[snowglobe] finale voice could not play:", err));
-    }, 250);
+    }, VOICE_DELAY_MS);
   }
 
   setMuted(muted) {

@@ -7,7 +7,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Carol } from "./audio.js";
+import { Carol, VOICE_DELAY_MS } from "./audio.js";
 import { Flood } from "./flood.js";
 import { Page, PRESSES_TO_CRACK } from "./page.js";
 import { tiltAngle } from "./tilt.js";
@@ -600,6 +600,7 @@ function finale() {
   for (const f of folks) if (f.userData.bubble) { f.userData.bubble.remove(); f.userData.bubble = null; }
   carol.end();
   page.finale();
+  setTimeout(() => page.showCaption(), VOICE_DELAY_MS);   // caption lands with the voice
   flood.finale(rect, target);
   finalReady.then(setRoom);
 }

@@ -107,6 +107,15 @@ export class Page {
     setTimeout(() => flash.remove(), 1400);
   }
 
+  // Closed caption for the finale voice, for anyone playing with the sound
+  // off. Shown every time (a page can't tell if the laptop is muted), and it
+  // stays up over the final panorama.
+  showCaption() {
+    const el = $("caption");
+    el.textContent = "Merry Christmas, ya filthy animal!";
+    el.classList.add("show");
+  }
+
   popup(cracked) {
     const layer = $("popups");
     // Oldest popups get cleared so the page never locks up.
